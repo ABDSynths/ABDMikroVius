@@ -1,0 +1,63 @@
+# ============================================================================
+# ABDMikroVius — .gitignore
+# ============================================================================
+
+# Build outputs
+# El patron `build-*/` (con guion) no cubria `build_dry` (con guion bajo), asi
+# que los 152 MB de artefactos de la build CHOC salian como ficheros nuevos.
+# `build_*/` solo casa con directorios: `build_headless_rebuild.bat` queda fuera
+# del patron porque no acaba en barra.
+build/
+build-*/
+build_*/
+build_headless/
+build_tests/
+out/
+wasm/build/
+wasm/build_wasm/
+WebUI/dist/
+
+# Artefactos de compilacion sueltos
+*.exe
+*.dll
+*.lib
+*.pdb
+*.ilk
+*.exp
+*.obj
+
+# Dependencies & JUCE subtree
+node_modules/
+/JUCE/
+
+# Proprietary ROM dumps, extracted binary banks & samples (keep offline only)
+*.BIN
+*.bin
+*.rom
+*.syx
+*.sf2
+*.iso
+roms/
+ExtractedBanks/
+Banks/
+
+# Logs, temp & IDE/OS metadata
+logs/
+*.log
+*.tmp
+nul
+.vs/
+*.user
+*.suo
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+coverage/
+tmp/
+temp/
+.playwright-mcp/
+
+# Local tool caches & Python bytecode
+.codebase-memory/
+__pycache__/
