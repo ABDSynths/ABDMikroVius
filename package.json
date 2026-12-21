@@ -1,0 +1,30 @@
+{
+  "name": "abdmikrovius",
+  "version": "0.2.0",
+  "description": "ABDMikroVius — Standalone Polyphonic VA & Wavetable Synthesizer (Access Virus B/C compatible)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "gen:tables": "node tools/gen_mv_tables.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ajabadia/ABDMikroVius.git"
+  },
+  "author": "ajabadia",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@abdsynths/bank-manager-workspace": "workspace:*",
+    "@abdsynths/midi-keyb": "workspace:*",
+    "@abdsynths/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "jsdom": "^24.1.3",
+    "vite": "^5.4.0",
+    "vitest": "^1.6.1"
+  }
+}

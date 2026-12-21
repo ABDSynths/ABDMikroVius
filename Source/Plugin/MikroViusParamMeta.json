@@ -1,0 +1,1352 @@
+{
+  "$comment": "Presentation data for the plugin table, the patch key map and the Init patch. tools/gen_mv_tables.mjs writes the kSpecs block of Source/Plugin/MikroViusParamSpecs.h and the generated blocks of MikroViusPatch.cpp and MikroViusFactoryPresets.cpp. Edit this file, then run npm run gen:tables. Ranges and defaults come from mikroViusBlocks.js and are not repeated here.",
+  "initName": "Init Saw",
+  "initShimmer": [
+    0,
+    0,
+    100,
+    64,
+    0,
+    0,
+    0,
+    57
+  ],
+  "initExtras": {
+    "0": 7,
+    "144": 57
+  },
+  "initOverrides": {
+    "phaser_mode": 6
+  },
+  "mapNotes": {
+    "reverb_damping": "// legacy name: byte 118 is the delay shape/mode, not reverb damping"
+  },
+  "mapOrder": [
+    "portamento",
+    "part_volume",
+    "pan",
+    "osc1_shape",
+    "osc1_pw",
+    "osc1_wave",
+    "osc1_semi",
+    "osc1_keyfollow",
+    "osc2_shape",
+    "osc2_pw",
+    "osc2_wave",
+    "osc2_semi",
+    "osc2_detune",
+    "osc2_fm",
+    "osc2_sync",
+    "osc2_fenv_pitch",
+    "osc2_fenv_fm",
+    "osc2_keyfollow",
+    "osc_balance",
+    "sub_vol",
+    "sub_shape",
+    "osc_vol",
+    "noise_vol",
+    "ring_vol",
+    "noise_color",
+    "cutoff1",
+    "cutoff2",
+    "reso1",
+    "reso2",
+    "fenv1_amt",
+    "fenv2_amt",
+    "filter_kf1",
+    "filter_kf2",
+    "filter_balance",
+    "sat_type",
+    "filter1_mode",
+    "filter2_mode",
+    "filter_routing",
+    "fenv_attack",
+    "fenv_decay",
+    "fenv_sustain",
+    "fenv_slope",
+    "fenv_release",
+    "amp_attack",
+    "amp_decay",
+    "amp_sustain",
+    "amp_slope",
+    "amp_release",
+    "lfo1_rate",
+    "lfo1_shape",
+    "lfo1_env_mode",
+    "lfo1_sym",
+    "lfo1_keyfollow",
+    "lfo1_trig",
+    "lfo1_osc1",
+    "lfo1_osc2",
+    "lfo1_pw",
+    "lfo1_reso",
+    "lfo1_fgain",
+    "lfo2_rate",
+    "lfo2_shape",
+    "lfo2_env_mode",
+    "lfo2_sym",
+    "lfo2_trig",
+    "lfo2_shape_amt",
+    "lfo2_fm",
+    "lfo2_cut1",
+    "lfo2_cut2",
+    "lfo2_pan",
+    "lfo3_rate",
+    "lfo3_shape",
+    "lfo3_dest",
+    "lfo3_amount",
+    "lfo3_fade",
+    "patch_volume",
+    "transpose",
+    "key_mode",
+    "bend_up",
+    "bend_down",
+    "fenv_pol1",
+    "fenv_pol2",
+    "cutoff_link",
+    "kf_base_note",
+    "fm_mode",
+    "init_phase",
+    "vel_osc1_shape",
+    "vel_osc2_shape",
+    "vel_pw",
+    "vel_fm",
+    "vel_reso1",
+    "vel_reso2",
+    "vel_amp",
+    "unison",
+    "unison_detune",
+    "unison_spread",
+    "unison_lfo_phase",
+    "chorus_mix",
+    "chorus_rate",
+    "chorus_depth",
+    "chorus_delay",
+    "chorus_feedback",
+    "chorus_shape",
+    "fx_mode",
+    "fx_send",
+    "delay_time",
+    "delay_feedback",
+    "reverb_decay",
+    "reverb_damping",
+    "delay_color",
+    "delay_clock",
+    "osc3_mode",
+    "osc3_vol",
+    "osc3_semi",
+    "osc3_detune",
+    "phaser_mode",
+    "phaser_mix",
+    "phaser_rate",
+    "phaser_depth",
+    "phaser_freq",
+    "phaser_feedback",
+    "phaser_spread",
+    "dist_type",
+    "dist_intensity",
+    "eq_low_gain",
+    "eq_low_freq",
+    "eq_mid_gain",
+    "eq_mid_freq",
+    "eq_mid_q",
+    "eq_high_freq",
+    "eq_high_gain",
+    "arp_mode",
+    "arp_pattern",
+    "arp_octaves",
+    "arp_hold",
+    "arp_length",
+    "arp_swing",
+    "arp_clock",
+    "delay_depth",
+    "punch",
+    "analog_boost",
+    "analog_boost_tune",
+    "vocoder_mode",
+    "shimmer_amount",
+    "shimmer_layers",
+    "shimmer_grain",
+    "shimmer_tone",
+    "shimmer_mod",
+    "shimmer_width",
+    "shimmer_tail",
+    "shimmer_swell"
+  ],
+  "specs": [
+    {
+      "key": "osc1_shape",
+      "id": 0,
+      "name": "Osc 1 Shape",
+      "module": "OSC",
+      "groupId": 1,
+      "flags": "kParamAutomatable",
+      "note": "// min/max de cada entrada siguen la tabla de la UI (mikroViusBlocks.js).\n// Tests/mikroViusPluginRanges.test.js compara las dos tablas y falla si se separan."
+    },
+    {
+      "key": "osc1_wave",
+      "id": 1,
+      "name": "Osc 1 Wavetable",
+      "module": "OSC",
+      "groupId": 1,
+      "flags": "kParamAutomatable | kParamStepped"
+    },
+    {
+      "key": "osc1_semi",
+      "id": 2,
+      "name": "Osc 1 Semitone",
+      "module": "OSC",
+      "groupId": 1,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "osc1_pw",
+      "id": 3,
+      "name": "Osc 1 PW",
+      "module": "OSC",
+      "groupId": 1,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "osc2_shape",
+      "id": 4,
+      "name": "Osc 2 Shape",
+      "module": "OSC",
+      "groupId": 1,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "osc2_detune",
+      "id": 5,
+      "name": "Osc 2 Detune",
+      "module": "OSC",
+      "groupId": 1,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "osc2_fm",
+      "id": 6,
+      "name": "Osc 2 FM",
+      "module": "OSC",
+      "groupId": 1,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "osc2_sync",
+      "id": 7,
+      "name": "Osc 2 Sync",
+      "module": "OSC",
+      "groupId": 1,
+      "flags": "kParamAutomatable | kParamBoolean"
+    },
+    {
+      "key": "osc_balance",
+      "id": 8,
+      "name": "Osc Balance",
+      "module": "MIX",
+      "groupId": 2,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "sub_vol",
+      "id": 9,
+      "name": "Sub Volume",
+      "module": "MIX",
+      "groupId": 2,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "noise_vol",
+      "id": 10,
+      "name": "Noise Volume",
+      "module": "MIX",
+      "groupId": 2,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "cutoff1",
+      "id": 11,
+      "name": "Filter 1 Cutoff",
+      "module": "VCF",
+      "groupId": 3,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "reso1",
+      "id": 12,
+      "name": "Filter 1 Reso",
+      "module": "VCF",
+      "groupId": 3,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "filter1_mode",
+      "id": 13,
+      "name": "Filter 1 Mode",
+      "module": "VCF",
+      "groupId": 3,
+      "flags": "kParamAutomatable | kParamStepped"
+    },
+    {
+      "key": "cutoff2",
+      "id": 14,
+      "name": "Filter 2 Cutoff",
+      "module": "VCF",
+      "groupId": 3,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "reso2",
+      "id": 15,
+      "name": "Filter 2 Reso",
+      "module": "VCF",
+      "groupId": 3,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "filter_balance",
+      "id": 16,
+      "name": "Filter Balance",
+      "module": "VCF",
+      "groupId": 3,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "sat_type",
+      "id": 17,
+      "name": "Saturation Type",
+      "module": "VCF",
+      "groupId": 3,
+      "flags": "kParamAutomatable | kParamStepped"
+    },
+    {
+      "key": "amp_attack",
+      "id": 18,
+      "name": "Amp Attack",
+      "module": "ENV",
+      "groupId": 4,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "amp_decay",
+      "id": 19,
+      "name": "Amp Decay",
+      "module": "ENV",
+      "groupId": 4,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "amp_sustain",
+      "id": 20,
+      "name": "Amp Sustain",
+      "module": "ENV",
+      "groupId": 4,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "amp_release",
+      "id": 21,
+      "name": "Amp Release",
+      "module": "ENV",
+      "groupId": 4,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "fenv_attack",
+      "id": 22,
+      "name": "Filter Attack",
+      "module": "ENV",
+      "groupId": 4,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "fenv_decay",
+      "id": 23,
+      "name": "Filter Decay",
+      "module": "ENV",
+      "groupId": 4,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "fenv_sustain",
+      "id": 24,
+      "name": "Filter Sustain",
+      "module": "ENV",
+      "groupId": 4,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "fenv_release",
+      "id": 25,
+      "name": "Filter Release",
+      "module": "ENV",
+      "groupId": 4,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "lfo1_rate",
+      "id": 26,
+      "name": "LFO 1 Rate",
+      "module": "LFO",
+      "groupId": 5,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "lfo2_rate",
+      "id": 27,
+      "name": "LFO 2 Rate",
+      "module": "LFO",
+      "groupId": 5,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "lfo3_rate",
+      "id": 28,
+      "name": "LFO 3 Rate",
+      "module": "LFO",
+      "groupId": 5,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "unison",
+      "id": 29,
+      "name": "Unison Voices",
+      "module": "VOICE",
+      "groupId": 6,
+      "flags": "kParamAutomatable | kParamStepped"
+    },
+    {
+      "key": "unison_detune",
+      "id": 30,
+      "name": "Unison Detune",
+      "module": "VOICE",
+      "groupId": 6,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "portamento",
+      "id": 31,
+      "name": "Portamento",
+      "module": "VOICE",
+      "groupId": 6,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "patch_volume",
+      "id": 32,
+      "name": "Master Volume",
+      "module": "OUT",
+      "groupId": 7,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "chorus_mix",
+      "id": 33,
+      "name": "Chorus Mix",
+      "module": "FX",
+      "groupId": 8,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "fx_mode",
+      "id": 34,
+      "name": "FX Mode",
+      "module": "FX",
+      "groupId": 8,
+      "flags": "kParamAutomatable | kParamStepped"
+    },
+    {
+      "key": "fx_send",
+      "id": 35,
+      "name": "FX Send",
+      "module": "FX",
+      "groupId": 8,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "shimmer_amount",
+      "id": 36,
+      "name": "Shimmer Amount",
+      "module": "FX",
+      "groupId": 8,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "osc3_mode",
+      "id": 169,
+      "name": "Osc 3 Mode",
+      "module": "OSC",
+      "groupId": 1,
+      "flags": "kParamAutomatable | kParamStepped",
+      "note": "    // Pagina B: mismos byte crudo que el patch (128 + desplazamiento) y el\n    // mismo nombre que usa el motor en su tabla de claves, para que el mando\n    // tenga titulo y mueva el byte. Antes salian todos como \"MIDI/controller\"."
+    },
+    {
+      "key": "osc3_vol",
+      "id": 170,
+      "name": "Osc 3 Volume",
+      "module": "OSC",
+      "groupId": 1,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "osc3_semi",
+      "id": 171,
+      "name": "Osc 3 Semitone",
+      "module": "OSC",
+      "groupId": 1,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "osc3_detune",
+      "id": 172,
+      "name": "Osc 3 Detune",
+      "module": "OSC",
+      "groupId": 1,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "arp_mode",
+      "id": 129,
+      "name": "Arp Mode",
+      "module": "ARP",
+      "groupId": 10,
+      "flags": "kParamAutomatable | kParamStepped"
+    },
+    {
+      "key": "arp_pattern",
+      "id": 130,
+      "name": "Arp Pattern",
+      "module": "ARP",
+      "groupId": 10,
+      "flags": "kParamAutomatable | kParamStepped"
+    },
+    {
+      "key": "arp_octaves",
+      "id": 131,
+      "name": "Arp Octaves",
+      "module": "ARP",
+      "groupId": 10,
+      "flags": "kParamAutomatable | kParamStepped"
+    },
+    {
+      "key": "arp_hold",
+      "id": 132,
+      "name": "Arp Hold",
+      "module": "ARP",
+      "groupId": 10,
+      "flags": "kParamAutomatable | kParamBoolean"
+    },
+    {
+      "key": "arp_length",
+      "id": 133,
+      "name": "Arp Note Length",
+      "module": "ARP",
+      "groupId": 10,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "arp_swing",
+      "id": 134,
+      "name": "Arp Swing",
+      "module": "ARP",
+      "groupId": 10,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "arp_clock",
+      "id": 145,
+      "name": "Arp Clock",
+      "module": "ARP",
+      "groupId": 10,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "delay_clock",
+      "id": 148,
+      "name": "Delay Clock",
+      "module": "FX",
+      "groupId": 8,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "punch",
+      "id": 164,
+      "name": "Punch",
+      "module": "ENV",
+      "groupId": 4,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "vocoder_mode",
+      "id": 167,
+      "name": "Vocoder Mode",
+      "module": "FX",
+      "groupId": 8,
+      "flags": "kParamAutomatable | kParamStepped"
+    },
+    {
+      "key": "analog_boost",
+      "id": 225,
+      "name": "Analog Boost",
+      "module": "VCF",
+      "groupId": 3,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "analog_boost_tune",
+      "id": 226,
+      "name": "Analog Boost Tune",
+      "module": "VCF",
+      "groupId": 3,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "lfo3_shape",
+      "id": 136,
+      "name": "LFO 3 Shape",
+      "module": "LFO",
+      "groupId": 5,
+      "flags": "kParamAutomatable | kParamStepped"
+    },
+    {
+      "key": "lfo3_dest",
+      "id": 139,
+      "name": "LFO 3 Dest",
+      "module": "LFO",
+      "groupId": 5,
+      "flags": "kParamAutomatable | kParamStepped"
+    },
+    {
+      "key": "lfo3_amount",
+      "id": 140,
+      "name": "LFO 3 Amount",
+      "module": "LFO",
+      "groupId": 5,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "phaser_mode",
+      "id": 212,
+      "name": "Phaser Mode",
+      "module": "FX",
+      "groupId": 8,
+      "flags": "kParamAutomatable | kParamStepped",
+      "note": "    // Phaser: el id es el byte crudo (212..218) y el nombre lleva la unidad del\n    // valor que sale del mando, como en el EQ. Rate va en Hz porque la tabla\n    // LfoHz la convierte; Mix, Depth, Feedback y Spread son el byte 0..127 en %."
+    },
+    {
+      "key": "phaser_mix",
+      "id": 213,
+      "name": "Phaser Mix (%)",
+      "module": "FX",
+      "groupId": 8,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "phaser_rate",
+      "id": 214,
+      "name": "Phaser Rate (Hz)",
+      "module": "FX",
+      "groupId": 8,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "phaser_depth",
+      "id": 215,
+      "name": "Phaser Depth (%)",
+      "module": "FX",
+      "groupId": 8,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "phaser_freq",
+      "id": 216,
+      "name": "Phaser Freq (Hz)",
+      "module": "FX",
+      "groupId": 8,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "phaser_feedback",
+      "id": 217,
+      "name": "Phaser Feedback (%)",
+      "module": "FX",
+      "groupId": 8,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "phaser_spread",
+      "id": 218,
+      "name": "Phaser Spread (%)",
+      "module": "FX",
+      "groupId": 8,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "reverb_decay",
+      "id": 116,
+      "name": "Reverb Decay (s)",
+      "module": "FX",
+      "groupId": 8,
+      "flags": "kParamAutomatable",
+      "note": "    // Reverb: Decay (byte 116) da el T60 en segundos (MikroViusTuning.h);\n    // Damping (byte 119, \"delay_color\") sigue curva en U centrada en 64 (minimo amortiguado)."
+    },
+    {
+      "key": "delay_color",
+      "id": 119,
+      "name": "Reverb Damping (%)",
+      "module": "FX",
+      "groupId": 8,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "dist_type",
+      "id": 228,
+      "name": "Distortion Type",
+      "module": "FX",
+      "groupId": 8,
+      "flags": "kParamAutomatable | kParamStepped"
+    },
+    {
+      "key": "dist_intensity",
+      "id": 229,
+      "name": "Distortion Amount",
+      "module": "FX",
+      "groupId": 8,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "eq_low_freq",
+      "id": 173,
+      "name": "EQ Low Freq (Hz)",
+      "module": "EQ",
+      "groupId": 9,
+      "flags": "kParamAutomatable",
+      "note": "    // EQ: el id es el byte crudo del patch (pagina B = 128 + desplazamiento),\n    // no el desplazamiento. Antes los seis salian como \"MIDI/controller\"."
+    },
+    {
+      "key": "eq_high_freq",
+      "id": 174,
+      "name": "EQ High Freq (Hz)",
+      "module": "EQ",
+      "groupId": 9,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "eq_mid_gain",
+      "id": 220,
+      "name": "EQ Mid Gain (dB)",
+      "module": "EQ",
+      "groupId": 9,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "eq_mid_freq",
+      "id": 221,
+      "name": "EQ Mid Freq (Hz)",
+      "module": "EQ",
+      "groupId": 9,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "eq_low_gain",
+      "id": 223,
+      "name": "EQ Low Gain (dB)",
+      "module": "EQ",
+      "groupId": 9,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "eq_high_gain",
+      "id": 224,
+      "name": "EQ High Gain (dB)",
+      "module": "EQ",
+      "groupId": 9,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "lfo1_shape",
+      "id": 230,
+      "name": "LFO 1 Shape",
+      "module": "LFO",
+      "groupId": 5,
+      "flags": "kParamAutomatable",
+      "note": "    // Resto del mapa de la UI. Se anaden AL FINAL con ids nuevos (230..302) y\n    // no con su byte: 37 entradas de arriba usan ids secuenciales 0..36, asi que\n    // un id por byte chocaria 13 veces (part_volume 7 con osc2_sync, pan 10 con\n    // noise_vol, osc_vol 36 con shimmer_amount...). El indice de automatizacion\n    // es la posicion en el array, no el id: anadir al final no mueve los indices\n    // ya guardados en las sesiones de los hosts."
+    },
+    {
+      "key": "lfo1_osc1",
+      "id": 231,
+      "name": "LFO 1 -> Osc 1",
+      "module": "LFO",
+      "groupId": 5,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "lfo1_osc2",
+      "id": 232,
+      "name": "LFO 1 -> Osc 2",
+      "module": "LFO",
+      "groupId": 5,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "lfo1_pw",
+      "id": 233,
+      "name": "LFO 1 -> PW",
+      "module": "LFO",
+      "groupId": 5,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "lfo1_reso",
+      "id": 234,
+      "name": "LFO 1 -> Reso",
+      "module": "LFO",
+      "groupId": 5,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "lfo1_fgain",
+      "id": 235,
+      "name": "LFO 1 F.Gain",
+      "module": "LFO",
+      "groupId": 5,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "lfo1_keyfollow",
+      "id": 236,
+      "name": "LFO 1 Keyfollow",
+      "module": "LFO",
+      "groupId": 5,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "lfo1_sym",
+      "id": 237,
+      "name": "LFO 1 Symmetry",
+      "module": "LFO",
+      "groupId": 5,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "lfo1_env_mode",
+      "id": 238,
+      "name": "LFO 1 Env Mode",
+      "module": "LFO",
+      "groupId": 5,
+      "flags": "kParamAutomatable | kParamBoolean"
+    },
+    {
+      "key": "lfo1_trig",
+      "id": 239,
+      "name": "LFO 1 Trigger",
+      "module": "LFO",
+      "groupId": 5,
+      "flags": "kParamAutomatable | kParamBoolean"
+    },
+    {
+      "key": "lfo2_shape",
+      "id": 240,
+      "name": "LFO 2 Shape",
+      "module": "LFO",
+      "groupId": 5,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "lfo2_cut1",
+      "id": 241,
+      "name": "LFO 2 -> Cut 1",
+      "module": "LFO",
+      "groupId": 5,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "lfo2_cut2",
+      "id": 242,
+      "name": "LFO 2 -> Cut 2",
+      "module": "LFO",
+      "groupId": 5,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "lfo2_pan",
+      "id": 243,
+      "name": "LFO 2 -> Pan",
+      "module": "LFO",
+      "groupId": 5,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "lfo2_fm",
+      "id": 244,
+      "name": "LFO 2 -> FM",
+      "module": "LFO",
+      "groupId": 5,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "lfo2_shape_amt",
+      "id": 245,
+      "name": "LFO 2 Shape Amt",
+      "module": "LFO",
+      "groupId": 5,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "lfo2_sym",
+      "id": 246,
+      "name": "LFO 2 Symmetry",
+      "module": "LFO",
+      "groupId": 5,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "lfo2_env_mode",
+      "id": 247,
+      "name": "LFO 2 Env Mode",
+      "module": "LFO",
+      "groupId": 5,
+      "flags": "kParamAutomatable | kParamBoolean"
+    },
+    {
+      "key": "lfo2_trig",
+      "id": 248,
+      "name": "LFO 2 Trigger",
+      "module": "LFO",
+      "groupId": 5,
+      "flags": "kParamAutomatable | kParamBoolean"
+    },
+    {
+      "key": "lfo3_fade",
+      "id": 249,
+      "name": "LFO 3 Fade",
+      "module": "LFO",
+      "groupId": 5,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "unison_spread",
+      "id": 250,
+      "name": "Unison Spread",
+      "module": "VOICE",
+      "groupId": 6,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "max_voices",
+      "id": 251,
+      "name": "Max Voices",
+      "module": "VOICE",
+      "groupId": 6,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "unison_lfo_phase",
+      "id": 252,
+      "name": "Unison LFO Phase",
+      "module": "VOICE",
+      "groupId": 6,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "transpose",
+      "id": 253,
+      "name": "Transpose",
+      "module": "VOICE",
+      "groupId": 6,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "bend_up",
+      "id": 254,
+      "name": "Bend Up",
+      "module": "VOICE",
+      "groupId": 6,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "bend_down",
+      "id": 255,
+      "name": "Bend Down",
+      "module": "VOICE",
+      "groupId": 6,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "part_volume",
+      "id": 256,
+      "name": "Part Volume",
+      "module": "VOICE",
+      "groupId": 6,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "key_mode",
+      "id": 257,
+      "name": "Key Mode",
+      "module": "VOICE",
+      "groupId": 6,
+      "flags": "kParamAutomatable | kParamStepped"
+    },
+    {
+      "key": "osc_vol",
+      "id": 258,
+      "name": "Osc Volume",
+      "module": "OSC",
+      "groupId": 1,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "sub_shape",
+      "id": 259,
+      "name": "Sub Shape",
+      "module": "OSC",
+      "groupId": 1,
+      "flags": "kParamAutomatable | kParamStepped"
+    },
+    {
+      "key": "noise_color",
+      "id": 260,
+      "name": "Noise Color",
+      "module": "OSC",
+      "groupId": 1,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "ring_vol",
+      "id": 261,
+      "name": "Ring Volume",
+      "module": "OSC",
+      "groupId": 1,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "osc1_keyfollow",
+      "id": 262,
+      "name": "Osc 1 Keyfollow",
+      "module": "OSC",
+      "groupId": 1,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "osc2_wave",
+      "id": 263,
+      "name": "Osc 2 Wavetable",
+      "module": "OSC",
+      "groupId": 1,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "osc2_semi",
+      "id": 264,
+      "name": "Osc 2 Semitone",
+      "module": "OSC",
+      "groupId": 1,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "osc2_pw",
+      "id": 265,
+      "name": "Osc 2 PW",
+      "module": "OSC",
+      "groupId": 1,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "osc2_keyfollow",
+      "id": 266,
+      "name": "Osc 2 Keyfollow",
+      "module": "OSC",
+      "groupId": 1,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "osc2_fenv_pitch",
+      "id": 267,
+      "name": "Osc 2 Fenv Pitch",
+      "module": "OSC",
+      "groupId": 1,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "osc2_fenv_fm",
+      "id": 268,
+      "name": "Osc 2 Fenv FM",
+      "module": "OSC",
+      "groupId": 1,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "init_phase",
+      "id": 269,
+      "name": "Init Phase",
+      "module": "OSC",
+      "groupId": 1,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "vel_osc1_shape",
+      "id": 270,
+      "name": "Vel Osc 1 Shape",
+      "module": "OSC",
+      "groupId": 1,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "vel_osc2_shape",
+      "id": 271,
+      "name": "Vel Osc 2 Shape",
+      "module": "OSC",
+      "groupId": 1,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "vel_pw",
+      "id": 272,
+      "name": "Vel PW",
+      "module": "OSC",
+      "groupId": 1,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "vel_fm",
+      "id": 273,
+      "name": "Vel FM",
+      "module": "OSC",
+      "groupId": 1,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "filter_routing",
+      "id": 274,
+      "name": "Filter Routing",
+      "module": "VCF",
+      "groupId": 3,
+      "flags": "kParamAutomatable | kParamStepped"
+    },
+    {
+      "key": "cutoff_link",
+      "id": 275,
+      "name": "Cutoff Link",
+      "module": "VCF",
+      "groupId": 3,
+      "flags": "kParamAutomatable | kParamBoolean"
+    },
+    {
+      "key": "kf_base_note",
+      "id": 276,
+      "name": "Keyfollow Base",
+      "module": "VCF",
+      "groupId": 3,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "fm_mode",
+      "id": 277,
+      "name": "FM Mode",
+      "module": "VCF",
+      "groupId": 3,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "fenv1_amt",
+      "id": 278,
+      "name": "Filter 1 Env Amt",
+      "module": "VCF",
+      "groupId": 3,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "filter_kf1",
+      "id": 279,
+      "name": "Filter 1 Keyfollow",
+      "module": "VCF",
+      "groupId": 3,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "fenv_pol1",
+      "id": 280,
+      "name": "Filter 1 Env Polarity",
+      "module": "VCF",
+      "groupId": 3,
+      "flags": "kParamAutomatable | kParamBoolean"
+    },
+    {
+      "key": "fenv2_amt",
+      "id": 281,
+      "name": "Filter 2 Env Amt",
+      "module": "VCF",
+      "groupId": 3,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "filter2_mode",
+      "id": 282,
+      "name": "Filter 2 Mode",
+      "module": "VCF",
+      "groupId": 3,
+      "flags": "kParamAutomatable | kParamStepped"
+    },
+    {
+      "key": "filter_kf2",
+      "id": 283,
+      "name": "Filter 2 Keyfollow",
+      "module": "VCF",
+      "groupId": 3,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "fenv_pol2",
+      "id": 284,
+      "name": "Filter 2 Env Polarity",
+      "module": "VCF",
+      "groupId": 3,
+      "flags": "kParamAutomatable | kParamBoolean"
+    },
+    {
+      "key": "vel_reso1",
+      "id": 285,
+      "name": "Vel Reso 1",
+      "module": "VCF",
+      "groupId": 3,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "vel_reso2",
+      "id": 286,
+      "name": "Vel Reso 2",
+      "module": "VCF",
+      "groupId": 3,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "amp_slope",
+      "id": 287,
+      "name": "Amp Slope",
+      "module": "ENV",
+      "groupId": 4,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "fenv_slope",
+      "id": 288,
+      "name": "Filter Slope",
+      "module": "ENV",
+      "groupId": 4,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "vel_amp",
+      "id": 289,
+      "name": "Vel Amp",
+      "module": "ENV",
+      "groupId": 4,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "chorus_rate",
+      "id": 290,
+      "name": "Chorus Rate",
+      "module": "FX",
+      "groupId": 8,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "chorus_depth",
+      "id": 291,
+      "name": "Chorus Depth",
+      "module": "FX",
+      "groupId": 8,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "chorus_delay",
+      "id": 292,
+      "name": "Chorus Delay",
+      "module": "FX",
+      "groupId": 8,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "chorus_feedback",
+      "id": 293,
+      "name": "Chorus Feedback",
+      "module": "FX",
+      "groupId": 8,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "chorus_shape",
+      "id": 294,
+      "name": "Chorus Shape",
+      "module": "FX",
+      "groupId": 8,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "delay_time",
+      "id": 295,
+      "name": "Delay Time",
+      "module": "FX",
+      "groupId": 8,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "delay_feedback",
+      "id": 296,
+      "name": "Delay Feedback",
+      "module": "FX",
+      "groupId": 8,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "reverb_damping",
+      "id": 297,
+      "name": "Delay Mode",
+      "module": "FX",
+      "groupId": 8,
+      "flags": "kParamAutomatable | kParamStepped"
+    },
+    {
+      "key": "delay_depth",
+      "id": 298,
+      "name": "Delay Depth",
+      "module": "FX",
+      "groupId": 8,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "shimmer_mod",
+      "id": 299,
+      "name": "Shimmer Mod",
+      "module": "FX",
+      "groupId": 8,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "shimmer_layers",
+      "id": 300,
+      "name": "Shimmer Layers",
+      "module": "FX",
+      "groupId": 8,
+      "flags": "kParamAutomatable | kParamBoolean"
+    },
+    {
+      "key": "eq_mid_q",
+      "id": 301,
+      "name": "EQ Mid Q",
+      "module": "EQ",
+      "groupId": 9,
+      "flags": "kParamAutomatable"
+    },
+    {
+      "key": "pan",
+      "id": 302,
+      "name": "Pan",
+      "module": "OUT",
+      "groupId": 7,
+      "flags": "kParamAutomatable"
+    }
+  ]
+}

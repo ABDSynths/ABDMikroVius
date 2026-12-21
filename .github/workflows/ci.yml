@@ -1,0 +1,28 @@
+name: ABDMikroVius CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  dsp-ci:
+    uses: ajabadia/ABDShared/.github/workflows/reusable-dsp-ci.yml@main
+    with:
+      cmake-source-dir: '.'
+      test-targets: 'MikroViusStandaloneSmoke'
+
+  webui-qa:
+    uses: ajabadia/ABDShared/.github/workflows/reusable-webui-visual-qa.yml@main
+    with:
+      webui-dir: '.'
+      test-command: 'npm test'
+
+  pluginval-vst3:
+    needs: webui-qa
+    uses: ajabadia/ABDShared/.github/workflows/reusable-pluginval.yml@main
+    with:
+      cmake-source-dir: 'dry'
+      vst3-target: 'ABDMikroVius_VST3'
+      vst3-name: 'ABDMikroVius.vst3'
+      strictness-level: 10

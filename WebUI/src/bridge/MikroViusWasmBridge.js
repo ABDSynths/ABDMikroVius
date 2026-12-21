@@ -1,12 +1,16 @@
 /**
  * @file MikroViusWasmBridge.js
  * @brief Puente dual-host unificado para ABDMikroVius (PluginWrapper nativo CHOC/WebView2 o AudioWorklet WASM + WebMIDI).
+ * La lógica se reparte en submódulos de responsabilidad única (todos < 200 líneas).
  */
 
-import { MIKROVIUS_MANIFEST, MIKROVIUS_PARAM_SPECS, flattenRomplerStateJson } from '@abdsynths/shared/components/synth-engines';
-import { migrateMikroViusParams } from '@abdsynths/shared/components/SynthEngines/MikroVius/mikroViusSysexCodec.js';
+import { MIKROVIUS_MANIFEST, MIKROVIUS_PARAM_SPECS } from '@abdsynths/shared/components/synth-engines';
 import { createWasmAudioBridge, createWebMidiService, createWebViewBridgeClient, detectHostKind } from '@abdsynths/shared/utils';
 import { createMikroViusMidiRouter } from './MikroViusMidiContractRouter.js';
+import { applyStateJson, onHostMessage, onWasmMessage } from './MikroViusBridgeMessages.js';
+import { initAudio, getAudioMidiDevices, setAudioMidiSettings } from './MikroViusBridgeAudio.js';
+import { noteOn, noteOff, allNotesOff, auditionNote, setPitchBend, setModWheel, setSustainPedal, setTempo } from './MikroViusBridgeMidi.js';
+import { applyPresetSnapshot, getPresetName, setPresetName, listFactoryPresets, refreshStateFromHost, loadFactoryPreset, setEngineStateJson, savePreset } from './MikroViusBridgePresets.js';
 
 export class MikroViusWasmBridge {
   constructor(options = {}) {
@@ -15,7 +19,6 @@ export class MikroViusWasmBridge {
     this.isNative = this.hostKind !== 'wasm';
     this.ready = this.isNative;
     this.state = {};
-    this.presetName = MIKROVIUS_MANIFEST.defaultPresetName;
     this.listeners = new Set();
     this.statusListeners = new Set();
     this.telemetryListeners = new Set();
@@ -80,65 +83,16 @@ export class MikroViusWasmBridge {
     }
   }
 
-  _onHostMessage(msg) {
-    const type = msg?.type || '';
-    const p = msg?.payload ?? msg;
-    if ((type === 'onParamChanged' || type === 'onParameterChanged') && p) {
-      const k = p.key || p.id;
-      const v = Number(p.value);
-      if (k && Number.isFinite(v)) { this._hostTouched = true; this.state[k] = v; this._emitState(); }
-    } else if (type === 'onStateRestored' && p) {
-      this._hostTouched = true;
-      // The host sends the whole state JSON, as a string or as a parsed object.
-      // Both must go through the flatten step: copying the object straight into
-      // state leaves the parameter keys stale, so a patch with key_mode 3 or
-      // sat_type 12 showed Poly or Off, and the next select pick wrote that byte.
-      this._applyStateJson(typeof p === 'string' ? p : JSON.stringify(p));
-      // The payload can be an older host chunk. The engine decides the values.
-      void this._refreshStateFromHost();
-    } else if (type === 'onTelemetry' && p) {
-      this.telemetryListeners.forEach((cb) => cb(p));
-    } else if (type === 'onMidiIn' && p) {
-      // The native host has the MIDI port. It sends each controller message
-      // here so MIDI Learn works inside the plugin too.
-      this._emitMidiBytes('', p.data);
-    }
-  }
+  // ---------------------------------------------------------------------------
+  // Mensajes (delegados a MikroViusBridgeMessages.js)
+  // ---------------------------------------------------------------------------
+  _onHostMessage(msg) { onHostMessage(this, msg); }
+  _onWasmMessage(m) { onWasmMessage(this, m); }
+  _applyStateJson(jsonText) { applyStateJson(this, jsonText); }
 
-  _onWasmMessage(m) {
-    if (!m) return;
-    if (m.type === 'WASM_READY') {
-      this.ready = true;
-      this._setStatus('ready', `${m.sampleRate || 48000} Hz`);
-      if (this._pendingStateJson) {
-        this._postWasm({ type: 'SET_STATE_JSON', stateJson: this._pendingStateJson });
-        this._pendingStateJson = null;
-        this._pendingPresetIndex = null;
-        this._dirtyBeforeReady = false;
-      } else if (this._pendingPresetIndex !== null) {
-        this._postWasm({ type: 'LOAD_PRESET', index: this._pendingPresetIndex });
-        this._pendingPresetIndex = null;
-        this._dirtyBeforeReady = false;
-      } else if (this._dirtyBeforeReady) {
-        for (const [k, v] of Object.entries(this.state)) {
-          if (Number.isFinite(Number(v))) this._postWasm({ type: 'SET_PARAM', key: k, value: Number(v) });
-        }
-        this._dirtyBeforeReady = false;
-      }
-    }
-    else if (m.type === 'WASM_ERROR') this._setStatus('error', m.message || 'WASM error');
-    else if (m.type === 'STATE_JSON' && m.stateJson) {
-      if (!this._pendingStateJson && this._pendingPresetIndex === null && !this._dirtyBeforeReady) this._applyStateJson(m.stateJson);
-    }
-  }
-
-  _applyStateJson(jsonText) {
-    this.patchRevision += 1;
-    Object.assign(this.state, migrateMikroViusParams(flattenRomplerStateJson(jsonText, 'mikrovius_synth')));
-    try { const parsed = JSON.parse(jsonText); if (parsed?.presetName) this.presetName = parsed.presetName; } catch { /* ignore */ }
-    this._emitState();
-  }
-
+  // ---------------------------------------------------------------------------
+  // Emisores (mantenidos aquí por ser spieados/testing y por acceso directo)
+  // ---------------------------------------------------------------------------
   _setStatus(st, detail) { this.lastStatus = [st, detail]; this.statusListeners.forEach((cb) => cb(st, detail)); }
   _emitState() { const snap = { ...this.state, presetName: this.presetName }; this.listeners.forEach((cb) => cb(snap)); }
   _emitMidiActivity(meta) { this.midiActivityListeners.forEach((cb) => cb(meta)); }
@@ -156,35 +110,16 @@ export class MikroViusWasmBridge {
   }
   _postWasm(msg) { if (!this.destroyed && this.wasmBridge) this.wasmBridge.post(msg); }
 
-  async initAudio() {
-    if (this.isNative) { this.ready = true; this._setStatus('ready', 'Native'); return true; }
-    if (!this.wasmBridge) return false;
-    this._setStatus('loading', 'WASM...');
-    const ok = await this.wasmBridge.initAudio();
-    if (!ok) this._setStatus('error', 'WASM init failed');
-    return ok;
-  }
+  // ---------------------------------------------------------------------------
+  // Audio / dispositivos (delegados a MikroViusBridgeAudio.js)
+  // ---------------------------------------------------------------------------
+  async initAudio() { return initAudio(this); }
+  async getAudioMidiDevices() { return getAudioMidiDevices(this); }
+  async setAudioMidiSettings(cfg = {}) { return setAudioMidiSettings(this, cfg); }
 
-  async getAudioMidiDevices() {
-    if (this.win?.__ABD_BRIDGE__?.getAudioMidiDevices) return this.win.__ABD_BRIDGE__.getAudioMidiDevices();
-    if (this.webMidi && !this.webMidi.initialized) await this.webMidi.init();
-    const midiInputPorts = (this.webMidi?.getInputs() || []).map((p, idx) => ({ index: idx, name: p.name }));
-    return {
-      isStandalone: true, audioDevices: [{ index: 0, name: 'Web AudioWorklet (WASM)', isDefault: true }],
-      currentAudioDevice: 0, sampleRates: [44100, 48000],
-      currentSampleRate: this.wasmBridge?.audioContext?.sampleRate || this.desiredSampleRate,
-      bufferSizes: [128, 256], currentBufferSize: 128, midiInputPorts,
-      enabledMidiInputs: this.enabledMidiInputs || midiInputPorts.map((p) => p.name),
-    };
-  }
-
-  async setAudioMidiSettings(cfg = {}) {
-    if (this.win?.__ABD_BRIDGE__?.setAudioMidiSettings) return this.win.__ABD_BRIDGE__.setAudioMidiSettings(cfg);
-    if (Array.isArray(cfg.enabledMidiInputs)) this.enabledMidiInputs = [...cfg.enabledMidiInputs];
-    if (Number.isFinite(cfg.sampleRate)) this.desiredSampleRate = cfg.sampleRate;
-    return this.initAudio();
-  }
-
+  // ---------------------------------------------------------------------------
+  // Descriptor y parámetros (API pública)
+  // ---------------------------------------------------------------------------
   getDescriptor() { return { typeId: 'mikrovius_synth', displayName: 'ABDMikroVius VA', supportsDrumMode: false, supportsBankArchives: true, maxRecommendedInstances: 32, libraryMode: 'sysex' }; }
   getParam(key) { return this.state[key] ?? 0; }
   setParam(key, value) {
@@ -203,90 +138,41 @@ export class MikroViusWasmBridge {
   endAllGestures() { return this.nativeClient ? this.nativeClient.endAllGestures() : 0; }
   onContractParam() { this._emitState(); }
   getState() { return { ...this.state }; }
-  // Restores a preset saved as key -> value; old files still use retired keys.
-  applyPresetSnapshot(params = {}, name = '') {
-    for (const [key, value] of Object.entries(migrateMikroViusParams(params))) this.setParam(key, Number(value));
-    if (name) this.setPresetName(name);
-    return true;
-  }
+
+  // ---------------------------------------------------------------------------
+  // Listeners
+  // ---------------------------------------------------------------------------
   onStateChange(cb) { this.listeners.add(cb); return () => this.listeners.delete(cb); }
   onAudioStatus(cb) { this.statusListeners.add(cb); cb(...this.lastStatus); return () => this.statusListeners.delete(cb); }
   onTelemetry(cb) { this.telemetryListeners.add(cb); return () => this.telemetryListeners.delete(cb); }
   onMidiActivity(cb) { this.midiActivityListeners.add(cb); return () => this.midiActivityListeners.delete(cb); }
   // Raw MIDI bytes (WebMIDI port or the native host). Return true to consume them.
   onMidiBytes(cb) { this.midiByteListeners.add(cb); return () => this.midiByteListeners.delete(cb); }
-  getPresetName() { return this.presetName; }
-  setPresetName(name) { this.presetName = name || 'User Patch'; this._emitState(); }
-  listFactoryPresets() { return MIKROVIUS_MANIFEST.factoryPresets; }
-  // Reads the patch from the engine and puts it in the controls. The native
-  // host answers every patch load with this same JSON.
-  async _refreshStateFromHost() {
-    try {
-      const raw = await this.nativeClient?.call?.('getStateJson', {});
-      if (!raw || this.destroyed) return null;
-      this._applyStateJson(typeof raw === 'string' ? raw : JSON.stringify(raw));
-      return raw;
-    } catch { return null; }
-  }
-  loadFactoryPreset(index) {
-    if (index < 0 || index >= MIKROVIUS_MANIFEST.factoryPresets.length) return false;
-    this.presetName = MIKROVIUS_MANIFEST.factoryPresets[index];
-    if (this.nativeClient) {
-      // The engine answers with the whole patch. Apply it, or the controls keep
-      // the old values: a key_mode 3 or sat_type 12 patch showed Poly or Off.
-      void Promise.resolve(this.nativeClient.call('loadFactoryPreset', { index }))
-        .then((raw) => (raw
-          ? this._applyStateJson(typeof raw === 'string' ? raw : JSON.stringify(raw))
-          : this._refreshStateFromHost()))
-        .catch(() => {});
-    } else {
-      if (!this.ready) { this._pendingPresetIndex = index; this._pendingStateJson = null; }
-      this._postWasm({ type: 'LOAD_PRESET', index });
-    }
-    this._emitState();
-    return true;
-  }
-  setEngineStateJson(stateJson) {
-    this._applyStateJson(stateJson);
-    if (this.nativeClient) {
-      // Apply what the engine really holds: it trims the name to 10 bytes and
-      // keeps the alias bytes, and the controls must show that, not our copy.
-      // Always read back: if the engine refused the patch, the controls must
-      // show the patch that is really loaded, not the one we just sent.
-      void Promise.resolve(this.nativeClient.call('setStateJson', { stateJson }))
-        .then(() => this._refreshStateFromHost())
-        .catch(() => {});
-    } else {
-      if (!this.ready) { this._pendingStateJson = stateJson; this._pendingPresetIndex = null; }
-      this._postWasm({ type: 'SET_STATE_JSON', stateJson });
-    }
-  }
-  savePreset(name) { this.setPresetName(name); }
-  noteOn(note, vel = 0.85) {
-    if (!this.isNative) void this.initAudio();
-    this.state.gate = 1;
-    this._emitMidiActivity({ kind: 'note' });
-    if (this.win?.__ABD_BRIDGE__?.pianoNoteOn) void this.win.__ABD_BRIDGE__.pianoNoteOn(note, vel);
-    else this._postWasm({ type: 'NOTE_ON', note, velocity: vel });
-    this._emitState();
-  }
-  noteOff(note) {
-    this.state.gate = 0;
-    if (this.win?.__ABD_BRIDGE__?.pianoNoteOff) void this.win.__ABD_BRIDGE__.pianoNoteOff(note);
-    else this._postWasm({ type: 'NOTE_OFF', note });
-    this._emitState();
-  }
-  allNotesOff() {
-    this.state.gate = 0;
-    if (this.nativeClient) void this.nativeClient.call('allNotesOff', {});
-    else this._postWasm({ type: 'ALL_NOTES_OFF' });
-    this._emitState();
-  }
-  auditionNote(note = 60, vel = 0.85, ms = 360) { this.noteOn(note, vel); setTimeout(() => this.noteOff(note), ms); }
-  setPitchBend(value) { if (this.nativeClient) void this.nativeClient.call('setPitchBend', { value }); else this._postWasm({ type: 'PITCH_BEND', value }); }
-  setModWheel(value) { if (this.nativeClient) void this.nativeClient.call('setModWheel', { value }); else this._postWasm({ type: 'MOD_WHEEL', value }); }
-  setSustainPedal(down) { if (this.nativeClient) void this.nativeClient.call('setSustainPedal', { down }); else this._postWasm({ type: 'SUSTAIN', down }); }
-  setTempo(bpm) { if (this.nativeClient) void this.nativeClient.call('setTempoBPM', { bpm }); else this._postWasm({ type: 'SET_TEMPO', bpm }); }
+
+  // ---------------------------------------------------------------------------
+  // Presets (delegados a MikroViusBridgePresets.js)
+  // ---------------------------------------------------------------------------
+  applyPresetSnapshot(params = {}, name = '') { return applyPresetSnapshot(this, params, name); }
+  getPresetName() { return getPresetName(this); }
+  setPresetName(name) { setPresetName(this, name); }
+  listFactoryPresets() { return listFactoryPresets(this); }
+  async _refreshStateFromHost() { return refreshStateFromHost(this); }
+  loadFactoryPreset(index) { return loadFactoryPreset(this, index); }
+  setEngineStateJson(stateJson) { setEngineStateJson(this, stateJson); }
+  savePreset(name) { savePreset(this, name); }
+
+  // ---------------------------------------------------------------------------
+  // MIDI / notas (delegados a MikroViusBridgeMidi.js)
+  // ---------------------------------------------------------------------------
+  noteOn(note, vel = 0.85) { noteOn(this, note, vel); }
+  noteOff(note) { noteOff(this, note); }
+  allNotesOff() { allNotesOff(this); }
+  auditionNote(note = 60, vel = 0.85, ms = 360) { auditionNote(this, note, vel, ms); }
+  setPitchBend(value) { setPitchBend(this, value); }
+  setModWheel(value) { setModWheel(this, value); }
+  setSustainPedal(down) { setSustainPedal(this, down); }
+  setTempo(bpm) { setTempo(this, bpm); }
+
   destroy() {
     this.destroyed = true;
     for (const unsub of this._unsubs) { try { unsub?.(); } catch { /* ignore */ } }
