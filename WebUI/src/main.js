@@ -22,6 +22,7 @@ import { attachSyxDropRouter, createMikroViusSettingsController } from './ui/set
 import { openMikroViusUnifiedBankModal } from './bank/mikroViusUnifiedBankModal.js';
 import { ensureWorkspaceGate } from '@abdsynths/shared/components/BankManager/index.js';
 import { openMikroViusDiagnosticProbe } from './ui/diagnosticProbeMount.js';
+import { createMikroViusSysexInspector } from './ui/sysexInspectorMount.js';
 
 export function mountStandaloneMikroVius(rootEl, options = {}) {
   const bridge = options.bridge || createMikroViusBridge();
@@ -40,6 +41,7 @@ export function mountStandaloneMikroVius(rootEl, options = {}) {
   let rafId = 0; let pendingPeaks = null;
   const blockDrawer = createMikroViusBlockDrawer(bridge, () => locale, () => panel?.syncFromBridge());
   const arpModal = createMikroViusArpModal(bridge, { getLocale: () => locale, onSync: () => panel?.syncFromBridge() });
+  const sysexInspector = createMikroViusSysexInspector(bridge, { getLocale: () => locale });
   const midiLearn = createMikroViusMidiLearn(bridge, { getLocale: () => locale }); midiLearn.start();
   const settings = createMikroViusSettingsController(bridge, {
     getLocale: () => locale, getPolarity: () => polarity, getFamily: () => activeFamily, onLocaleChange: setLocaleAll,
@@ -95,7 +97,7 @@ export function mountStandaloneMikroVius(rootEl, options = {}) {
       if (typeof kbd?.setCollapsed === 'function') kbd.setCollapsed(next);
       else document.getElementById('synth-keyboard-footer')?.classList.toggle('collapsed');
     }
-    else if (action === 'openUnifiedBankManager') { void openMikroViusUnifiedBankModal({ modelId: 'abd-mikrovius', wasmBridge: bridge, locale }); } else if (action === 'diagnosticProbe') { openMikroViusDiagnosticProbe({ locale }); }
+    else if (action === 'openUnifiedBankManager') { void openMikroViusUnifiedBankModal({ modelId: 'abd-mikrovius', wasmBridge: bridge, locale }); } else if (action === 'diagnosticProbe') { openMikroViusDiagnosticProbe({ locale }); } else if (action === 'sysexInspector') { sysexInspector.toggle(); }
   }
 
   const BRAND = { title: 'ABDMikroVius', subtitle: 'ACCESS VIRUS B/C VA' };
@@ -119,7 +121,7 @@ export function mountStandaloneMikroVius(rootEl, options = {}) {
   const notices = createNoticeService({ host: shell.topStripEl, t });
   const dropRouter = attachSyxDropRouter(shell.bodyEl, { notices, panel: () => panel, t });
   const unsubs = [
-    bridge.onStateChange?.(() => { topLcd?.sync(); blockDrawer.sync(); arpModal.sync(); }),
+    bridge.onStateChange?.(() => { topLcd?.sync(); blockDrawer.sync(); arpModal.sync(); sysexInspector.sync(); }),
     bridge.onAudioStatus?.((st, detail) => hud.setAudioStatus(st, detail)),
     bridge.onMidiActivity?.((m) => hud.midiLed?.pulse(m)),
     bridge.onTelemetry?.((tel) => {
@@ -138,7 +140,7 @@ export function mountStandaloneMikroVius(rootEl, options = {}) {
   });
   mountTopTelemetry();
   kbd = mountStandaloneKeyboard(shell.keyboardEl, bridge);
-  shell.registerCleanup(() => { if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId); unsubs.forEach((u) => u?.()); topLcd?.destroy?.(); dropRouter.destroy(); notices.destroy(); blockDrawer.destroy(); arpModal.destroy(); midiLearn.destroy(); patchHistory?.destroy(); settings.destroy(); panel?.destroy?.(); kbd?.destroy?.(); hud.destroy(); themeMgr.destroy(); if (!options.bridge) bridge.destroy?.(); });
+  shell.registerCleanup(() => { if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId); unsubs.forEach((u) => u?.()); topLcd?.destroy?.(); dropRouter.destroy(); notices.destroy(); blockDrawer.destroy(); arpModal.destroy(); sysexInspector.destroy(); midiLearn.destroy(); patchHistory?.destroy(); settings.destroy(); panel?.destroy?.(); kbd?.destroy?.(); hud.destroy(); themeMgr.destroy(); if (!options.bridge) bridge.destroy?.(); });
   document.body?.classList.add('is-ready');
   return { shell, panel, bridge, kbd, topLcd, blockDrawer, settings, notices, dropRouter, destroy: () => shell.destroy() };
 }

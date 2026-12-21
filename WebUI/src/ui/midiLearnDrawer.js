@@ -34,20 +34,12 @@ export function createMidiLearnDrawer(doc, { store, parameters, focusParamIndex,
     if (!overlay) {
       overlay = doc.createElement('div');
       overlay.className = 'abd-midi-drawer-overlay';
-      overlay.style.cssText = [
-        'position:fixed', 'inset:0', 'z-index:9000', 'display:none', 'padding:24px',
-        'background:rgba(4, 6, 10, 0.72)', 'align-items:center', 'justify-content:center',
-      ].join(';');
+      overlay.style.display = 'none';
       doc.body.appendChild(overlay);
     }
     overlay.innerHTML = '';
     const panel = doc.createElement('div');
     panel.className = 'synth-panel-card abd-midi-drawer__panel';
-    panel.style.cssText = [
-      'display:flex', 'flex-direction:column', 'width:min(1180px, 100%)', 'height:100%',
-      'padding:12px', 'overflow:hidden', 'background:var(--color-bg-panel, #10141c)',
-      'border:1px solid var(--color-border, #2a3040)', 'border-radius:10px',
-    ].join(';');
     drawerEl = createMidiLearnDrawerContent({
       store,
       parameters,

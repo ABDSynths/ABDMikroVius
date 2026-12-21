@@ -33,6 +33,7 @@ target_include_directories(abdmikrovius_engine PUBLIC
     "${CMAKE_CURRENT_LIST_DIR}/../../ABDShared/Code"
     "${CMAKE_CURRENT_LIST_DIR}/../../ABDShared/SDKs/choc"
 )
+target_compile_definitions(abdmikrovius_engine PRIVATE ABDMikroVius_HAS_WORKSPACE_SEEDER=1)
 if(MSVC)
     target_compile_options(abdmikrovius_engine PRIVATE /W4 /wd4324 /permissive- /Zc:__cplusplus /Zc:inline)
 else()

@@ -5,9 +5,9 @@
  * Strictly < 200 lines.
  */
 
-import { openWorkspaceBackupModal, UnifiedBankModal } from '@abdsynths/shared/components/BankManager/index.js';
+import { createWorkspacePropertiesSaver, openWorkspaceBackupModal, UnifiedBankModal } from '@abdsynths/shared/components/BankManager/index.js';
 import { createWorkspaceStorageDriver } from '@abdsynths/shared/utils/BanksStorage/index.js';
-import { createWorkspaceBackup, inspectBackupRestorePlan, applyWorkspaceBackup } from '@abdsynths/bank-manager-workspace';
+import { createWorkspaceBackup, inspectBackupRestorePlan, applyWorkspaceBackup, encodeCoverToWebpDataUrl, storeCoverDataUrl } from '@abdsynths/bank-manager-workspace';
 import { createMikroViusWorkspaceDriver } from './mikroViusWorkspaceDriver.js';
 import { createMikroViusUnifiedBankBridge } from './mikroViusUnifiedBankBridge.js';
 
@@ -18,8 +18,19 @@ export function openMikroViusUnifiedBankModal({ modelId = 'abd-mikrovius', wasmB
   const storageDriver = createWorkspaceStorageDriver({});
   const wsDriver = createMikroViusWorkspaceDriver({ driver: storageDriver, bridge: wasmBridge });
   const bridge = createMikroViusUnifiedBankBridge({ wasmBridge, locale, onHostStateChanged: undefined });
+  let modal = null;
+  const propertiesSaver = createWorkspacePropertiesSaver({
+    storageDriver,
+    defaultModelId: modelId,
+    encodeCover: encodeCoverToWebpDataUrl,
+    storeCoverDataUrl,
+    onSaved: async () => {
+      const b = await wsDriver.listBanks(MIKROVIUS_MODEL_IDS);
+      modal?.setWorkspaceData({ banks: b });
+    },
+  });
 
-  const modal = new UnifiedBankModal({
+  modal = new UnifiedBankModal({
     modelId,
     locale,
     badge: 'MIKROVIUS',
@@ -37,6 +48,7 @@ export function openMikroViusUnifiedBankModal({ modelId = 'abd-mikrovius', wasmB
     banks: [],
     onLoadSlot: bridge.onLoadSlot,
     onLoadBank: bridge.onLoadBank,
+    ...propertiesSaver,
     onOpenBackup: () => openWorkspaceBackupModal({
       banks: [],
       scopeModels: MIKROVIUS_MODEL_IDS,

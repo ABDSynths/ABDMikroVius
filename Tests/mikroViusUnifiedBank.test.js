@@ -34,6 +34,7 @@ vi.mock('@abdsynths/shared/components/BankManager/index.js', () => ({
     setWorkspaceData: vi.fn(),
   })),
   openWorkspaceBackupModal: vi.fn(),
+  createWorkspacePropertiesSaver: vi.fn(() => ({})),
 }));
 
 import { createMikroViusWorkspaceDriver } from '../WebUI/src/bank/mikroViusWorkspaceDriver.js';

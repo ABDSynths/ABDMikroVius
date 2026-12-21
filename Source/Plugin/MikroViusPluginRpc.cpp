@@ -14,8 +14,6 @@ namespace abd::mikrovius::plugin {
 std::string ABDMikroViusPluginEngine::handleCustomBridgeCall(std::string_view method,
                                                               std::string_view argsJson)
 {
-    writeDryDiagLog("rpc", std::string(method));
-
     choc::value::Value args;
     bool parsed = false;
     try
@@ -102,8 +100,12 @@ std::string ABDMikroViusPluginEngine::handleCustomBridgeCall(std::string_view me
 // ---------------------------------------------------------------------------
 std::string ABDMikroViusPluginEngine::getTelemetryJson() const
 {
-    const auto active = engine_.core().activeVoiceCount();
-    const char* preset = engine_.getCurrentPresetName();
+    const auto active = telemetryActiveVoices_.load(std::memory_order_relaxed);
+    const char* preset = "";
+    {
+        std::lock_guard<std::mutex> lock(engineMutex_);
+        preset = engine_.getCurrentPresetName();
+    }
     std::ostringstream os;
     os.imbue(std::locale::classic());
     os << "{\"activeVoices\":" << active

@@ -31,5 +31,5 @@ target_compile_options(mikrovius_dsp PRIVATE -ffp-contract=off)
 set_target_properties(mikrovius_dsp PROPERTIES
     OUTPUT_NAME "mikrovius_dsp"
     SUFFIX ".js"
-    LINK_FLAGS "-s WASM=1 -s MALLOC=emmalloc -s ALLOW_MEMORY_GROWTH=1 -s INITIAL_MEMORY=16777216 -s FILESYSTEM=0 -s EXPORTED_RUNTIME_METHODS=['ccall','cwrap','UTF8ToString','stringToUTF8','lengthBytesUTF8','HEAPF32','HEAPU8'] -s EXPORTED_FUNCTIONS=['_initEngine','_processAudio','_noteOn','_noteOff','_allNotesOff','_setSustainPedal','_setPitchBend','_setModWheel','_setTempoBPM','_loadFactoryPreset','_setParamByKey','_getParamByKey','_getStateJson','_setStateJson','_getPeakL','_getPeakR','_getActiveVoiceCount','_malloc','_free'] -O2"
+    LINK_FLAGS "-s WASM=1 -s MALLOC=emmalloc -s ALLOW_MEMORY_GROWTH=1 -s INITIAL_MEMORY=33554432 -s FILESYSTEM=0 -s EXPORTED_RUNTIME_METHODS=['ccall','cwrap','UTF8ToString','stringToUTF8','lengthBytesUTF8','HEAPF32','HEAPU8'] -s EXPORTED_FUNCTIONS=['_initEngine','_processAudio','_noteOn','_noteOff','_allNotesOff','_setSustainPedal','_setPitchBend','_setModWheel','_setTempoBPM','_loadFactoryPreset','_setParamByKey','_getParamByKey','_getStateJson','_setStateJson','_getPeakL','_getPeakR','_getActiveVoiceCount','_malloc','_free'] -O2"
 )

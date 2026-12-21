@@ -1,0 +1,37 @@
+{
+  "protocolVersion": "1.0.0",
+  "synthId": "abdmikrovius",
+  "transport": "ChocWebViewHost | AudioWorkletWasm",
+  "nativeRpcMethods": [
+    "getParamGroups",
+    "loadFactoryPreset",
+    "setStateJson",
+    "getStateJson",
+    "getSynthState",
+    "allNotesOff",
+    "setPitchBend",
+    "setModWheel",
+    "setSustainPedal",
+    "setTempoBPM"
+  ],
+  "workletMessages": [
+    "INIT_WASM",
+    "NOTE_ON",
+    "NOTE_OFF",
+    "ALL_NOTES_OFF",
+    "SUSTAIN",
+    "PITCH_BEND",
+    "MOD_WHEEL",
+    "SET_TEMPO",
+    "SET_PARAM",
+    "LOAD_PRESET",
+    "GET_STATE_JSON",
+    "SET_STATE_JSON"
+  ],
+  "telemetryFields": [
+    "activeVoices",
+    "presetName",
+    "peakL",
+    "peakR"
+  ]
+}

@@ -359,7 +359,7 @@ describe('MikroVius UI ranges follow the DSP', () => {
     const filter2 = spec('filter2_mode');
     expect(filter2.choices).toEqual(['LP', 'HP', 'BP', 'BS']);
     expect(filter2.max).toBe(3);
-    expect(dspSource('MikroViusVoiceRenderSetup.cpp')).toContain('kFilter2Mode] & 3');
+    expect(dspSource('MikroViusVoiceFilterSetup.cpp')).toContain('kFilter2Mode] & 3');
   });
 
   // The byte each option writes, not how many options there are: a select with gaps
@@ -368,8 +368,8 @@ describe('MikroVius UI ranges follow the DSP', () => {
   const choiceValues = (s) => s.choices.map((c, i) => (typeof c === 'object' ? (c.value ?? i) : i));
   it.each([
     ['dist_type', bytes(15), 'MikroViusFx.cpp', ['kDistTrim[15]', 'std::clamp(distType, 0, 14)']],
-    ['filter1_mode', bytes(8), 'MikroViusVoiceRenderSetup.cpp', ['std::min<int>(7, b[param::kFilter1Mode])']],
-    ['filter_routing', bytes(4), 'MikroViusVoiceRenderSetup.cpp', ['b[param::kFilterRouting] & 3']],
+    ['filter1_mode', bytes(8), 'MikroViusVoiceFilterSetup.cpp', ['std::min<int>(7, b[param::kFilter1Mode])']],
+    ['filter_routing', bytes(4), 'MikroViusVoiceFilterSetup.cpp', ['b[param::kFilterRouting] & 3']],
     ['osc3_mode', bytes(4), 'MikroViusVoiceRender.cpp', ['o3Mode == 3']],
     // Byte 6 comes in the Init Saw dump; the DSP clamps it to the top mode, so it
     // is an alias of 5 and not a seventh option (checked below).

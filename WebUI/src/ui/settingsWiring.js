@@ -90,11 +90,17 @@ export function createMikroViusSettingsController(bridge, hooks = {}) {
     };
   }
 
+  const prevOpenNativeSettings = (typeof window !== 'undefined' && window.__ABD_BRIDGE__)
+    ? window.__ABD_BRIDGE__.openAudioMidiSettings
+    : undefined;
+  if (typeof window !== 'undefined' && window.__ABD_BRIDGE__) {
+    window.__ABD_BRIDGE__.openAudioMidiSettings = () => { void open(); };
+  }
+  if (typeof document !== 'undefined') {
+    document.getElementById('abd-standalone-am-btn')?.remove();
+  }
+
   async function open() {
-    if (typeof window !== 'undefined' && typeof window.__ABD_BRIDGE__?.openAudioMidiSettings === 'function') {
-      window.__ABD_BRIDGE__.openAudioMidiSettings();
-      return;
-    }
     await refreshDevices();
     modal.syncFromHost({
       locale: hooks.getLocale?.() || 'es',
@@ -107,7 +113,13 @@ export function createMikroViusSettingsController(bridge, hooks = {}) {
   return {
     open,
     sync: (partial) => modal.syncFromHost(partial),
-    destroy: () => modal.destroy(),
+    destroy: () => {
+      if (typeof window !== 'undefined' && window.__ABD_BRIDGE__) {
+        if (prevOpenNativeSettings !== undefined) window.__ABD_BRIDGE__.openAudioMidiSettings = prevOpenNativeSettings;
+        else delete window.__ABD_BRIDGE__.openAudioMidiSettings;
+      }
+      modal.destroy();
+    },
   };
 }
 
@@ -117,8 +129,16 @@ export function attachSyxDropRouter(targetEl, { notices, panel, t }) {
     routes: [{
       id: 'syx',
       extensions: ['.syx'],
-      handle: () => {
-        panel?.()?.shell?.selectTab?.('browse', false);
+      handle: async (file) => {
+        const p = panel?.();
+        const buf = await file?.arrayBuffer?.().catch(() => null);
+        const imported = (buf && p?.bridge?.importBankFile) ? await p.bridge.importBankFile(file.name, buf) : null;
+        if (!imported) {
+          notices.push({ severity: 'error', message: t('notices.sysexError') });
+          return;
+        }
+        p?.shell?.selectTab?.('presets', false);
+        p?.refreshBrowser?.();
         notices.push({ severity: 'info', message: t('notices.sysexLoaded') });
       },
     }],

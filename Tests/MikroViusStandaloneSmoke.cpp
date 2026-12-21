@@ -137,12 +137,17 @@ int main()
     plug->setParamByIndex(11u, std::numeric_limits<float>::quiet_NaN());
     plug->setParamByIndex(11u, std::numeric_limits<float>::infinity());
     CHECK(std::fabs(plug->getParamByIndex(11u) - 60.0f) < 1e-4f);
+    CHECK(!plug->setParamByKey("cutoff1", std::numeric_limits<float>::quiet_NaN()));
+    CHECK(!plug->setParamByKey("cutoff1", std::numeric_limits<float>::infinity()));
 
     const std::string tel = plug->getTelemetryJson();
     CHECK(tel.find("\"activeVoices\"") != std::string::npos);
 
     {
         abd::testing::RtAllocationGuard guard;
+        char nameBuf[32] {};
+        abd::mikrovius::MikroViusPatch pInit = abd::mikrovius::makeInitPatch();
+        CHECK(pInit.getNameInto(nameBuf, sizeof(nameBuf)) > 0u);
         const std::uint8_t ccCutoff[3] { 0xB0u, 40u, 75u };
         const std::uint8_t nrpn1[3] { 0xB0u, 99u, 0x01u };
         const std::uint8_t nrpn2[3] { 0xB0u, 98u, 0x02u };
@@ -164,6 +169,8 @@ int main()
         plug->handleRawMidi(pc, 2);
         CHECK(guard.isZeroAlloc());
     }
+    (void)plug->renderBlock(outL.data(), outR.data(), 64);
+    CHECK(std::string(plug->getCurrentPresetName()) == plug->getFactoryPresetName(2));
 
     // 3. Multi-sample-rate & multi-block-size sweep (no NaN/Inf)
     for (double sr : { 44100.0, 48000.0, 96000.0 })

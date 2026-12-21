@@ -30,9 +30,9 @@ if errorlevel 1 goto :ERROR
 
 echo [3/3] Copiando artefactos a WebUI/src/wasm/ y WebUI/dist/wasm/...
 if not exist ..\WebUI\src\wasm mkdir ..\WebUI\src\wasm
-copy /Y build_wasm\mikrovius_dsp.* ..\WebUI\src\wasm\ >nul
+copy /Y build_wasm\mikrovius_dsp.wasm ..\WebUI\src\wasm\ >nul
 if not exist ..\WebUI\dist\wasm mkdir ..\WebUI\dist\wasm
-copy /Y build_wasm\mikrovius_dsp.* ..\WebUI\dist\wasm\ >nul
+copy /Y build_wasm\mikrovius_dsp.wasm ..\WebUI\dist\wasm\ >nul
 
 echo =======================================================
 echo  Compilacion WebAssembly ABDMikroVius finalizada!

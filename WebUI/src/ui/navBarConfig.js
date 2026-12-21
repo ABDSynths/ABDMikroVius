@@ -42,6 +42,7 @@ export function buildMikroViusNavMenus() {
         { label: t('navbar.randomize'), labelEs: t('navbar.randomize'), action: 'randomize', shortcut: 'Ctrl+Shift+R' },
         { label: t('navbar.compareAb'), labelEs: t('navbar.compareAb'), action: 'compare', shortcut: 'Ctrl+Shift+B' },
         { label: t('navbar.midiLearn'), labelEs: t('navbar.midiLearn'), action: 'midiLearn', shortcut: 'Ctrl+M' },
+        { label: 'Live SysEx Inspector', labelEs: 'Inspector SysEx en Vivo', action: 'sysexInspector', shortcut: 'Ctrl+I' },
         { label: 'Diagnostic Probe', labelEs: 'Sonda de Diagnóstico', action: 'diagnosticProbe' },
         { separator: true },
         { label: t('navbar.audioMidi'), labelEs: t('navbar.audioMidi'), action: 'audioMidiSettings', shortcut: 'Ctrl+,' },

@@ -1,6 +1,6 @@
 # HANDOFF — ABDMikroVius
 
-**Fecha:** 2026-12-09  
+**Fecha:** 2026-12-21  
 **Repositorio:** <https://github.com/ajabadia/ABDMikroVius>  
 **Estado:** Motor C++20, WebUI Standalone + AudioWorklet WASM (`start.bat` / `build.bat`), capa de contrato MIDI (`access_virus_bc.json`), adaptador `IPluginEngine` (`dry/CMakeLists.txt`), temas **Virus TI Desktop / TI Polar** y biblioteca compartida de `127` bancos (`11.469` patches) en `ABDShared` operativos y verificados.
 
@@ -50,12 +50,10 @@
 
 ## 2. Estado de verificación observado
 
-- **`npx vitest run` (en `ABDMikroVius`):** `3` archivos y `24` tests en verde (`WebUI/src/main.test.js`, `Tests/mikroViusParamMap.test.js`, `Tests/mikroViusUnifiedBank.test.js`).
-- **`vite build` (en `ABDMikroVius`):** `385 modules transformed` sin errores.
-- **Validación estrita de bancos (`node` + `mikroViusSysexCodec.js`):** `VALIDATED BANKS=127 PATCHES=11469` (longitud `count * 267` y checksum estricto por patch en los 127 bancos de `index.json`).
-- **Inspección en navegador (`http://localhost:5340`):** `0` errores de consola, `0` peticiones HTTP fallidas; comprobados carga de `bg_tile512.webp` (`200 OK`), conmutación oscuro/claro TI Desktop y TI Polar, knobs `.abd-ms2000-knob__*` (`#4a515b` + indicador blanco), plegado/desplegado del teclado (`42px`/`155px`), y carga de `Virus TI RAM Bank A` (`128/128` patches) desde `Presets / SysEx`.
-- **Compilación `dry/` JUCE-free (`build_dry\Release\`, 2026-12-10, `BUILD_EC=0` sin warnings):** `ABDMikroVius.clap` (`7,266,304` bytes), `ABDMikroVius.vst3` (`7,854,592` bytes), `ABDMikroVius.dll` (`7,278,080` bytes), `ABDMikroVius.exe` (`7,918,592` bytes); bundle embebido verificado (`VERIFY_EMBED_EC=0`); `ctest` headless `1/1` (`MikroViusStandaloneSmoke`); `npx vitest run` `3/3` (`VITEST_EC=0`).
-- **Auditoría headless `ABDAudioLab_Cli.exe` sobre `ABDMikroVius.vst3` (build de 00:09):** `vst3 inspect` (`146` parámetros con nombre de `MikroViusParamSpecs.h`, `Osc 1 Shape`..`Pan`, ids `0..302`, más `2096` `MIDI/controller`: `2242` en total), `vst3 render --midi-note 60` (`96000` samples @ `48 kHz`), `gain_snr` (`peakDbfs=-20.973`, `rmsDbfs=-28.646`, `analyticsSnrDb=56.354`, `clippedSamples=0`), `vst3 audit --midi-note 60` (`deterministic=true`, `maxAbsDiff=0.0`). `pluginval` strictness 10 pasa con ese recuento. Standalone `ABDMikroVius.exe` verificado vivo en una pasada anterior (`ALIVE=True`, log `[init]` en `%TEMP%\ABDMikroVius_dry.log`).
+- **`npx vitest run` (en `ABDMikroVius`):** `14` archivos y `128` tests en verde (`mikroViusParamMap`, `mikroViusGeneratedTables`, `mikroViusI18nAndTokens`, `mikroViusMidiLearn`, `mikroViusUnifiedBank`, `mikroViusHostBridge`, `main.test.js`, etc.).
+- **`vite build` (en `ABDMikroVius`):** `830 modules transformed` sin errores (`WebUI/dist/` + `mikrovius_dsp.wasm` 32 MB).
+- **`ctest` headless Release (`build_headless`):** `9/9` tests C++20 en verde (`MikroViusStandaloneSmoke` incl. `RtAllocationGuard` + benchmark 500 bloques 0-alloc, `Phaser`, `Tuning`, `Eq`, `LfoPhase`, `AliasEngine`, `BridgeEmitScript`, `Mpe`, `AudioRender`).
+- **Compilación `dry/` JUCE-free (`build_dry\Release\`, 2026-12-21):** `ABDMikroVius.clap`, `ABDMikroVius.vst3`, `ABDMikroVius.dll` y `ABDMikroVius.exe` compilados con `0` errores (incluyendo `BanksWorkspaceSeeder`).
 
 ## 3. Qué queda por hacer
 

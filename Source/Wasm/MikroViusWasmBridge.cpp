@@ -72,12 +72,14 @@ MVIU_EXPORT void setSustainPedal(int down)
 
 MVIU_EXPORT void setPitchBend(float value)
 {
-    g_engine.core().controlOffsets().pitchBend = std::clamp(value, -1.0f, 1.0f);
+    if (!std::isfinite(value)) return;
+    g_engine.setPitchBendSemitones(std::clamp(value, -1.0f, 1.0f) * 2.0f);
 }
 
 MVIU_EXPORT void setModWheel(float value01)
 {
-    g_engine.core().controlOffsets().modWheel = std::clamp(value01, 0.0f, 1.0f);
+    if (!std::isfinite(value01)) return;
+    g_engine.setModWheel01(std::clamp(value01, 0.0f, 1.0f));
 }
 
 MVIU_EXPORT void setTempoBPM(double bpm)
@@ -94,7 +96,7 @@ MVIU_EXPORT int loadFactoryPreset(int index)
 
 MVIU_EXPORT int setParamByKey(const char* key, float value)
 {
-    if (key == nullptr)
+    if (key == nullptr || !std::isfinite(value))
         return 0;
     return g_engine.setParamByKey(key, value) ? 1 : 0;
 }

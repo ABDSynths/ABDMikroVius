@@ -10,7 +10,7 @@ jobs:
     uses: ajabadia/ABDShared/.github/workflows/reusable-dsp-ci.yml@main
     with:
       cmake-source-dir: '.'
-      test-targets: 'MikroViusStandaloneSmoke'
+      test-targets: 'MikroViusStandaloneSmoke MikroViusPhaserTest MikroViusTuningTest MikroViusEqTest MikroViusLfoPhaseTest MikroViusAliasEngineTest BridgeEmitScriptTest MikroViusMpeTest MikroViusAudioRenderTest'
 
   webui-qa:
     uses: ajabadia/ABDShared/.github/workflows/reusable-webui-visual-qa.yml@main

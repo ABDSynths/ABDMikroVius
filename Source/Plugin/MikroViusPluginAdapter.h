@@ -23,7 +23,6 @@
 #include <cstdint>
 #include <cstdlib>
 #include <filesystem>
-#include <mutex>
 #include <fstream>
 #include <memory>
 #include <mutex>
@@ -46,6 +45,7 @@ namespace abd::mikrovius::plugin {
 // Diagnostic log en %TEMP%\ABDMikroVius_dry.log (compartido por ambos .cpp)
 inline void writeDryDiagLog(std::string_view tag, std::string_view message)
 {
+#ifndef NDEBUG
     static std::mutex logMutex;
     std::lock_guard<std::mutex> lock(logMutex);
     std::string tmpDir;
@@ -65,6 +65,10 @@ inline void writeDryDiagLog(std::string_view tag, std::string_view message)
     std::ofstream ofs(logPath, std::ios::app);
     if (ofs)
         ofs << "[" << tag << "] " << message << "\n";
+#else
+    (void)tag;
+    (void)message;
+#endif
 }
 
 // Comando MIDI/control enviado desde la UI (hilo GUI) y drenado en renderBlock (hilo RT).
@@ -143,6 +147,7 @@ private:
     abd::synth::NrpnDecoder nrpn_ {};
     abd::synth::PatchController patchCtrl_ {};
     abd::plugin::SpscQueue<UiCommand, 256> uiCmdQueue_;
+    std::atomic<int> telemetryActiveVoices_ { 0 };
     mutable std::mutex engineMutex_;
 };
 

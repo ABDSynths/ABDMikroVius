@@ -4,7 +4,14 @@ Todos los cambios relevantes del motor y repositorio se documentan aquí siguien
 
 ## [Unreleased]
 
+### Added
+- **Auditoría y endurecimiento P0/P1/P2 (2026-12-21):**
+  - **RT-safety y DSP (`ABDShared` & `Source/`):** `MikroViusPatch::getNameInto` zero-alloc en `loadSysExPatch()`/`deserializeStateJson()`, `ladder.reset()` en `MikroViusVoice::startNote()`, `ScopedFtzDaz` + sanitización de salida (`!isfinite`/`|x|>16.0f` + `flushDenorm`) en `MikroViusCore::render()`, telemetría de voces por `std::atomic`, drenado de `PatchController` (Program Change) en `renderBlock()`, mapeo de `NrpnDecoder` en `handleRawMidi()` y validación `std::isfinite` en `MikroViusWasmBridge.cpp`.
+  - **Disk-First (`ADR-011`) y Contrato:** `BanksWorkspaceSeeder` (`ensureModelWorkspace`) en `dry/`, `createWorkspacePropertiesSaver` en `mikroViusUnifiedBankModal.js`, `WebUI/contracts/bridge-protocol.json` y `LiveSysExInspector` (`Ctrl+I`).
+  - **WASM, CI y Tests:** `INITIAL_MEMORY=32MB` en `wasm/CMakeLists.txt`, CI ampliado a los 9 targets C++20 en `.github/workflows/ci.yml` y nuevo test `Tests/mikroViusI18nAndTokens.test.js`.
+
 ### Fixed
+- **Drag & drop `.syx` y `midiLearnDrawer.js`:** corregido `selectTab('presets')` con importación real vía `importBankFile`, unificado `GlobalSettingsModal` como modal único, eliminados literales `#hex`/`rgba()` inline en `midiLearnDrawer.js`, restaurado `Cutoff` sin traducir en `mikroViusBlocks.js`, eliminado `mikrovius_dsp.js` sin consumidor y corregido `C4244` en `MikroViusFxSpace.cpp`.
 - **`sat_type`: el byte gemelo 12 se perdía al cargar otro patch.** El memo del byte gemelo del select compartido (`ABDShared/Components/UnitKit/unitKitControls.js`) no se reiniciaba al llegar un patch nuevo, así que tras un patch con byte 12 el select seguía enviando 12 aunque el patch cargado tuviera 11. Ahora el puente publica `patchRevision`, que sube al cargar un estado completo (`_applyStateJson`), y el control borra el memo cuando cambia. El eco de un solo parámetro no sube el contador, así que un patch con 12 sigue enviando 12 mientras se edita.
   - Medido en la ventana del standalone: patch con byte 11 → Off → LP escribe **11** y el motor guarda 11; patch con byte 12 → Off → LP escribe **12** y el motor guarda 12. El control muestra «LP» en los dos casos. Antes del arreglo ese mismo patch de byte 11 escribía 12.
 

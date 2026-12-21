@@ -45,7 +45,7 @@ void ABDMikroViusPluginEngine::setSustainPedal(bool down) noexcept
 void ABDMikroViusPluginEngine::handleRawMidi(const std::uint8_t* data, std::size_t size) noexcept
 {
     if (!data || size == 0) return;
-    if (data[0] == 0xF0u) { if (engine_.loadSysExPatch(data, size, false)) syncStoreFromEngine(); return; }
+    if (data[0] == 0xF0u) { if (engine_.loadSysExPatch(data, size, true)) syncStoreFromEngine(); return; }
     const std::uint8_t status = data[0] & 0xF0u;
     const int ch1To16 = static_cast<int>(data[0] & 0x0Fu) + 1;
     if (status >= 0x80u && status <= 0xE0u && !abd::midi::acceptsChannel(midiChannel_, ch1To16))
@@ -57,7 +57,14 @@ void ABDMikroViusPluginEngine::handleRawMidi(const std::uint8_t* data, std::size
         const std::uint8_t val = data[2] & 0x7Fu;
         abd::synth::NrpnMessage nrpn {};
         if (nrpn_.processCc(ch1To16, cc, val, nrpn))
+        {
+            if (nrpn.param < static_cast<std::uint16_t>(abd::mikrovius::kPatchSize))
+            {
+                engine_.core().setParamByte(static_cast<int>(nrpn.param), nrpn.value7);
+                syncStoreFromEngine();
+            }
             return;
+        }
         if (cc == 0) { patchCtrl_.onBankMsb(val); return; }
         if (cc == 32) { patchCtrl_.onBankLsb(val); return; }
         if (cc == 1) engine_.setModWheel01(static_cast<float>(val) / 127.0f);
@@ -122,7 +129,13 @@ bool ABDMikroViusPluginEngine::renderBlock(float* outL, float* outR, int numSamp
             engine_.setTransportContext({ static_cast<double>(cmd.value), 0.0f, 0.0f, 0.0f, 0.0f });
     }
 
+    abd::synth::PatchSelection sel {};
+    if (patchCtrl_.consumePendingSelection(sel) && getFactoryPresetCount() > 0)
+        (void)loadFactoryPreset(sel.program % getFactoryPresetCount());
+
     (void)engine_.renderBlock(outL, right, numSamples);
+    const int activeVoices = engine_.core().activeVoiceCount();
+    telemetryActiveVoices_.store(activeVoices, std::memory_order_relaxed);
     return !engine_.core().isIdle();
 }
 

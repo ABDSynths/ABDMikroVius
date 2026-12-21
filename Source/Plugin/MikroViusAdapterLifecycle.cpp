@@ -1,5 +1,9 @@
 #include "MikroViusPluginAdapter.h"
 
+#ifdef ABDMikroVius_HAS_WORKSPACE_SEEDER
+#include "PluginWrapper/BanksWorkspaceSeeder.h"
+#endif
+
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -36,6 +40,10 @@ ABDMikroViusPluginEngine::ABDMikroViusPluginEngine()
     }
     syncStoreFromEngine();
     engine_.prepare(48000.0, 512);
+#ifdef ABDMikroVius_HAS_WORKSPACE_SEEDER
+    if (abd::plugin::isSuiteWorkspaceConfigured())
+        (void)abd::plugin::ensureModelWorkspace("ABDMikroVius", {});
+#endif
     writeDryDiagLog("init", "ABDMikroViusPluginEngine creado, " + std::to_string(kSpecs.size()) + " parámetros, 10 grupos");
 }
 
