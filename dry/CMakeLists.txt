@@ -54,8 +54,12 @@ abd_add_synth_plugin(
     WEBUI_SOURCE_DIR "${MVIU_ROOT}/WebUI"
     BUNDLE_IDENTIFIER "com.abdsynths.abdmikrovius"
     BUNDLE_VERSION "0.2.0"
-    VST3_TUID "ABDMV10000000001"
+    VST3_TUID "414244534D494B520000000000000002"
     AU_MANUFACTURER_NAME "ABD Synths"
     AU_MANUFACTURER_CODE "ABDS"
     AU_SUBTYPE_CODE "MVIU"
 )
+
+if(WIN32 AND TARGET ABDMikroVius_Standalone AND EXISTS "${MVIU_ROOT}/Assets/icons/abdmikrovius.rc")
+    target_sources(ABDMikroVius_Standalone PRIVATE "${MVIU_ROOT}/Assets/icons/abdmikrovius.rc")
+endif()
