@@ -60,6 +60,22 @@ abd_add_synth_plugin(
     AU_SUBTYPE_CODE "MVIU"
 )
 
+set(MVIU_ROM_BANK_SIDECAR "${MVIU_ROOT}/Roland_D50.abdbank")
+if(NOT EXISTS "${MVIU_ROM_BANK_SIDECAR}")
+    set(MVIU_ROM_BANK_SIDECAR "${MVIU_ROOT}/Tests/fixtures/Roland_D50.abdbank")
+endif()
+if(EXISTS "${MVIU_ROM_BANK_SIDECAR}")
+    foreach(_tgt IN ITEMS ABDMikroVius_Standalone ABDMikroVius_VST3 ABDMikroVius_CLAP)
+        if(TARGET ${_tgt})
+            add_custom_command(TARGET ${_tgt} POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:${_tgt}>/FactoryBanks/ABDMikroVius"
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different "${MVIU_ROM_BANK_SIDECAR}" "$<TARGET_FILE_DIR:${_tgt}>/FactoryBanks/ABDMikroVius/Roland_D50.abdbank"
+                COMMENT "Staging Roland_D50.abdbank sidecar seed next to ${_tgt}"
+            )
+        endif()
+    endforeach()
+endif()
+
 if(WIN32 AND TARGET ABDMikroVius_Standalone AND EXISTS "${MVIU_ROOT}/Assets/icons/abdmikrovius.rc")
     target_sources(ABDMikroVius_Standalone PRIVATE "${MVIU_ROOT}/Assets/icons/abdmikrovius.rc")
 endif()
