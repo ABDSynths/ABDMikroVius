@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "engineId": "mikrovius_synth",
+  "rmsL": 0.05903345,
+  "rmsR": 0.05903348,
+  "peakL": 0.33203799,
+  "peakR": 0.33203813,
+  "dcL": 0.00007224,
+  "dcR": 0.00007224,
+  "lowBandRms": 0.03278370,
+  "midBandRms": 0.04126317,
+  "highBandRms": 0.01478698,
+  "zeroCrossRate": 0.02341667,
+  "nanInfCount": 0
+}

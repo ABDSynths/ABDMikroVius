@@ -1,0 +1,46 @@
+{
+  "$schema": "../ABDShared/Contracts/synth_manifest.schema.json",
+  "schemaVersion": "1.0.0",
+  "productId": "abdmikrovius",
+  "archetype": "dedicated_synth",
+  "brand": {
+    "title": "ABDMikroVius",
+    "subtitle": "Access Virus B / C / Indigo (ABDMikroVius VA)"
+  },
+  "theme": {
+    "defaultFamily": "virus-snow",
+    "defaultPolarity": "dark",
+    "chassisMaterial": "anodized-dark",
+    "cheekStyle": "none"
+  },
+  "engine": {
+    "typeId": "mikrovius_synth",
+    "contractId": "access_virus_bc",
+    "parameterSpecId": "access_virus_bc_parameter_spec",
+    "modulationMatrixId": null,
+    "surfaceMode": "unitkit_blocks"
+  },
+  "banks": {
+    "mode": "abdbank",
+    "abdModelFolder": "ABDMikroVius",
+    "scopeModels": [
+      "abdmikrovius"
+    ],
+    "graduatesFromBaseRompler": true
+  },
+  "fxRack": [],
+  "tools": {
+    "arpeggiator": true,
+    "chordModal": false,
+    "mpcPads": true,
+    "pianoRoll": true,
+    "controlSequencer": false,
+    "midiLearn": true,
+    "performanceDeck": false,
+    "liveSysExInspector": false
+  },
+  "custom": {
+    "cppHooks": null,
+    "webEntry": null
+  }
+}

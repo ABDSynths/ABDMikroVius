@@ -1,0 +1,8 @@
+{
+  "schema": "abd.wasmBuildMeta.v1",
+  "productId": "abdmikrovius",
+  "wasmFile": "WebUI/src/wasm/mikrovius_dsp.wasm",
+  "wasmSha256": "5804546c73b63733dda5e1305ed035720939d092bfc63935af55fbc4cacc2f80",
+  "dspSourcesSha256": "2c99028ab985ce8d042700d39c52d11f12aaf1bb06efb28b2c6778513b5c96b0",
+  "sharedCommit": "49ac04b1"
+}

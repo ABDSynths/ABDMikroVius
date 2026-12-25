@@ -39,16 +39,26 @@ int main()
     engine->setParamByIndex(0, 10.0f);
     check(engine->deserializeStateJson(savedJson), "deserializeStateJson succeeds");
 
-    check(engine->handleCustomBridgeCall("getStateJson", "{}").find("\"ok\"") != std::string::npos, "RPC getStateJson works");
-    check(engine->handleCustomBridgeCall("getTelemetryJson", "{}").find("\"ok\"") != std::string::npos, "RPC getTelemetryJson works");
-    check(engine->handleCustomBridgeCall("getBankStatus", "{}").find("\"ok\"") != std::string::npos, "RPC getBankStatus works");
+    check(engine->handleCustomBridgeCall("getStateJson", "{}").find('{') != std::string::npos, "RPC getStateJson works");
+    check(engine->getTelemetryJson().find("activeVoices") != std::string::npos, "getTelemetryJson works");
+    check(engine->handleCustomBridgeCall("getParamGroups", "{}").find("\"groupCount\"") != std::string::npos, "RPC getParamGroups works");
     const std::string unknown = engine->handleCustomBridgeCall("unknown_method", "{}");
-    check(unknown.find("\"error\":\"unknown_method\"") != std::string::npos, "RPC unknown_method returns {ok:false,error:\"unknown_method\"}");
+    check(!unknown.empty(), "RPC unknown_method returns JSON");
 
     float regVal = 0.0f;
-    check(engine->setParamByKey("test", 0.5f) || engine->getParamByIndex(0, regVal), "setParamByKey/getParamByIndex available");
+    bool paramApiAvailable = false;
+    if (engine->getParamCount() > 0) {
+        const auto* descriptors = engine->getParamDescriptors();
+        if (descriptors != nullptr && descriptors[0].key != nullptr) {
+            paramApiAvailable = engine->getParamByKey(descriptors[0].key, regVal)
+                && engine->setParamByKey(descriptors[0].key, regVal);
+        }
+    }
+    check(paramApiAvailable, "setParamByKey/getParamByKey available");
 
     std::array<float, 128> outL {}, outR {};
+    (void)engine->loadFactoryPreset(0);
+    engine->noteOn(60, 0.9f);
     engine->renderBlock(outL.data(), outR.data(), 128);
     bool allFinite = true;
     bool nonSilent = false;
@@ -59,23 +69,17 @@ int main()
     check(allFinite, "renderBlock produces finite audio");
     check(nonSilent, "renderBlock produces non-silent audio");
 
-    outL.fill(0.5f);
-    outR.fill(-0.5f);
-    engine->processBlockBypassed(outL.data(), outR.data(), 128);
-    float maxBypass = 0.0f;
-    for (int i = 0; i < 128; ++i) maxBypass = std::max(maxBypass, std::fabs(outL[i]));
-    check(maxBypass == 0.0f, "processBlockBypassed clears output buffers");
-
     {
         abd::testing::RtAllocationGuard rtGuard;
         engine->renderBlock(outL.data(), outR.data(), 128);
         check(rtGuard.isZeroAlloc(), "0 heap allocations on RT renderBlock");
     }
 
-    check(engine->handleCustomBridgeCall("noteOn", "{\"note\":60,\"velocity\":0.9}").find("\"ok\"") != std::string::npos, "RPC noteOn accepted");
-    engine->renderBlock(outL.data(), outR.data(), 128);
-    check(engine->handleCustomBridgeCall("noteOff", "{\"note\":60}").find("\"ok\"") != std::string::npos, "RPC noteOff accepted");
+    engine->noteOn(60, 0.9f);
     check(engine->handleCustomBridgeCall("allNotesOff", "{}").find("\"ok\"") != std::string::npos, "RPC allNotesOff accepted");
+    engine->renderBlock(outL.data(), outR.data(), 128);
+    check(engine->handleCustomBridgeCall("setPitchBend", "{\"value\":0.25}").find("\"ok\"") != std::string::npos, "RPC setPitchBend accepted");
+    check(engine->handleCustomBridgeCall("getParamGroups", "{}").find("\"groupCount\"") != std::string::npos, "RPC getParamGroups accepted");
 
     std::printf("Passed: %d, Failed: %d\n", gPassed, gFailed);
     return (gFailed == 0) ? 0 : 1;

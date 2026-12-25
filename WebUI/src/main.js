@@ -1,14 +1,14 @@
-/**
- * ABDMikroVius -- main.js
- * Dual-host shell (PluginWrapper / WASM), Tier-2 i18n, ThemeManager, NoticeService, GlobalSettingsModal (< 150 lines).
- */
+// ABDMikroVius -- main.js (Dual-host shell, ThemeManager, NoticeService, GlobalSettingsModal)
 
 import '@abdsynths/midi-keyb/keyboard.css';
 import '@abdsynths/shared/styles';
 import './styles/mikrovius-standalone.css';
 
-import { createNoticeService, createStandaloneSynthShell, createThemeManager, getThemeFamily } from '@abdsynths/shared/components';
-import { createMikroViusEnginePanel } from '@abdsynths/shared/components/synth-engines';
+import { createNoticeService } from '@abdsynths/shared/components/NoticeService/index.js';
+import { createStandaloneSynthShell } from '@abdsynths/shared/components/UnitKit/unitStandaloneShell.js';
+import { createThemeManager } from '@abdsynths/shared/components/Theme/ThemeManager.js';
+import { getThemeFamily } from '@abdsynths/shared/components/Theme/themeCatalog.js';
+import { createMikroViusEnginePanel } from '@abdsynths/shared/components/SynthEngines/MikroVius/MikroViusEnginePanel.js';
 import { createMikroViusBridge } from './bridge/MikroViusWasmBridge.js';
 import { getLocale, initI18n, t } from './i18n/index.js';
 import { buildMikroViusNavMenus, createNavRightHud } from './ui/navBarConfig.js';
@@ -19,7 +19,6 @@ import { createMikroViusArpModal } from './ui/arpModal.js';
 import { createMikroViusPatchHistory } from './ui/patchHistory.js';
 import { createMikroViusMidiLearn } from './ui/midiLearn.js';
 import { attachSyxDropRouter, createMikroViusSettingsController } from './ui/settingsWiring.js';
-import { openMikroViusUnifiedBankModal } from './bank/mikroViusUnifiedBankModal.js';
 import { ensureWorkspaceGate } from '@abdsynths/shared/components/BankManager/index.js';
 import { openMikroViusDiagnosticProbe } from './ui/diagnosticProbeMount.js';
 import { createMikroViusSysexInspector } from './ui/sysexInspectorMount.js';
@@ -97,7 +96,7 @@ export function mountStandaloneMikroVius(rootEl, options = {}) {
       if (typeof kbd?.setCollapsed === 'function') kbd.setCollapsed(next);
       else document.getElementById('synth-keyboard-footer')?.classList.toggle('collapsed');
     }
-    else if (action === 'openUnifiedBankManager') { void openMikroViusUnifiedBankModal({ modelId: 'abd-mikrovius', wasmBridge: bridge, locale }); } else if (action === 'diagnosticProbe') { openMikroViusDiagnosticProbe({ locale }); } else if (action === 'sysexInspector') { sysexInspector.toggle(); }
+    else if (action === 'openUnifiedBankManager') { void import('./bank/mikroViusUnifiedBankModal.js').then((m) => m.openMikroViusUnifiedBankModal({ modelId: 'abd-mikrovius', wasmBridge: bridge, locale })); } else if (action === 'diagnosticProbe') { openMikroViusDiagnosticProbe({ locale }); } else if (action === 'sysexInspector') { sysexInspector.toggle(); }
   }
 
   const BRAND = { title: 'ABDMikroVius', subtitle: 'ACCESS VIRUS B/C VA' };
