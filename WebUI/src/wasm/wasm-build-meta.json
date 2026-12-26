@@ -4,5 +4,5 @@
   "wasmFile": "WebUI/src/wasm/mikrovius_dsp.wasm",
   "wasmSha256": "5804546c73b63733dda5e1305ed035720939d092bfc63935af55fbc4cacc2f80",
   "dspSourcesSha256": "718cfb026f7bcfc49f6d822926ad133d35bad90b8cc22dc08cbeb21639a564e1",
-  "sharedCommit": "eec85a43"
+  "sharedCommit": "9b622e11"
 }
