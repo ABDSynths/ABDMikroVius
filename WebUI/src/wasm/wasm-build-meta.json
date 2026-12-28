@@ -3,6 +3,6 @@
   "productId": "abdmikrovius",
   "wasmFile": "WebUI/src/wasm/mikrovius_dsp.wasm",
   "wasmSha256": "5804546c73b63733dda5e1305ed035720939d092bfc63935af55fbc4cacc2f80",
-  "dspSourcesSha256": "b33c0beb5ce3d037ced426b400c10f5245256b5838df5000e6410db3b0749836",
-  "sharedCommit": "0a059c13"
+  "dspSourcesSha256": "8fb00a2fda185cb69662f675d0b7de2b418885e0ecc860ccb9eab7caec396f5e",
+  "sharedCommit": "7f1a81fd"
 }
