@@ -107,7 +107,7 @@ export function mountStandaloneMikroVius(rootEl, options = {}) {
     navBar: {
       brand: BRAND, brandPosition: 'tabs', locale, menus: buildMikroViusNavMenus(),
       rightSlot: hud.el, enableGlobalShortcuts: true, activeValues: { setThemeFamily: activeFamily, switchLocale: locale },
-      aboutDialog: { appName: t('navbar.aboutTitle'), subtitle: t('navbar.aboutSubtitle'), version: '0.2.0', repo: 'ajabadia/ABDMikroVius' },
+      aboutDialog: { appName: t('navbar.aboutTitle'), subtitle: t('navbar.aboutSubtitle'), version: '0.2.0', repo: 'ABDSynths/ABDMikroVius' },
       onAction: handleMenuAction,
     },
     onThemeChange: (id, pol) => { document.body?.setAttribute('data-theme', id); hud.setPolarity(pol); },
